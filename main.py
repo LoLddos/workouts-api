@@ -76,4 +76,17 @@ def get_long_workouts(min_minutes: int):
             result.append(workout)
     return result
 
+def delete_workout(workout_id):
+    conn = sqlite3.connect('workouts.db')
+    cursor = conn.cursor()
+    cursor.execute('DELETE FROM workouts WHERE id = ?', (workout_id,))
+    conn.commit()
+    conn.close()
+
+@app.delete('/workouts/{workout_id}')
+def remove_workout(workout_id: int):
+    delete_workout(workout_id)
+    return {'deleted': workout_id}
+
+
 init_workouts()
