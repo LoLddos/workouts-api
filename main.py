@@ -22,7 +22,7 @@
 # 3. Проверь /workouts и /workouts/long/30 (должна вернуться только тренировка "Бег").
 
 import sqlite3
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 app = FastAPI()
 def init_workouts():
@@ -88,5 +88,19 @@ def remove_workout(workout_id: int):
     delete_workout(workout_id)
     return {'deleted': workout_id}
 
+def get_workout_by_id(workout_id):
+    conn = sqlite3.connect('workouts.db')
+    cursor = conn.cursor()
+    cursor.execute('SELECT * FROM workouts WHERE id = ?', (workout_id,))
+    rows = cursor.fetchone()
+    conn.close()
+    return rows
+
+@app.get('/workouts/{workout_id}')
+def default_workout(workout_id: int):
+    workout = get_workout_by_id(workout_id)
+    if workout is None:
+        raise HTTPException(status_code=404, detail='Тренировка не найдена')
+    return workout
 
 init_workouts()
