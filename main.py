@@ -104,3 +104,34 @@ def default_workout(workout_id: int):
     return workout
 
 init_workouts()
+
+# === ЗАДАНИЕ: Обновление тренировки (PUT) в ветке feature-update ===
+# 1. В терминале создай ветку: git checkout -b feature-update
+# 2. Напиши функцию базы update_workout(workout_id, title, minutes):
+#    обновляет сразу title и minutes у строки с нужным id (UPDATE ... SET title = ?, minutes = ? WHERE id = ?),
+#    делает commit() и close().
+# 3. Напиши @app.put('/workouts/{workout_id}'):
+#    - принимает workout_id: int и workout: NewWorkout
+#    - проверяет через get_workout_by_id(workout_id): если None -> raise HTTPException(status_code=404, detail='Тренировка не найдена')
+#    - иначе вызывает update_workout(workout_id, workout.title, workout.minutes)
+#    - возвращает {'updated': workout_id}
+# 4. Проверь в /docs (оранжевый блок PUT):
+#    - id = 99 -> должен вернуть 404
+#    - существующий id -> 200, в GET /workouts значения обновились
+# 5. Удали эти комментарии, останови сервер и залей через Git:
+#    git add . -> git commit -> git checkout main -> git merge feature-update -> git push -> git branch -d feature-update
+
+def update_workout(workout_id, title, minutes):
+    conn = sqlite3.connect('workouts.db')
+    cursor = conn.cursor()
+    cursor.execute('UPDATE workouts SET title = ?, minutes = ? WHERE id = ?', (title, minutes, workout_id))
+    conn.commit()
+    conn.close()
+
+@app.put('/workouts/{workout_id}')
+def edit_workout(workout_id: int, workout: NewWorkout):
+    existing = get_workout_by_id(workout_id)
+    if existing is None:
+        raise HTTPException(status_code=404, detail='Тренировка не найдена!')
+    update_workout(workout_id, workout.title, workout.minutes)
+    return {'updated': workout_id}
